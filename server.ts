@@ -12,7 +12,7 @@ import {
   RETRY_DELAYS_MS,
   resolveModelSequence,
   type AppThinkingLevel,
-} from './src/config/models';
+} from './src/config/models.ts';
 import {
   DEFAULT_LIVE_ACTION_LOOK_STYLE,
   HOOK_CHECK_JSON_SCHEMA,
@@ -47,7 +47,7 @@ import {
   type ReferenceHookInput,
   type ScriptWordCountShape,
   type VideoBibleInput,
-} from './src/shared/promptBuilders';
+} from './src/shared/promptBuilders.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
