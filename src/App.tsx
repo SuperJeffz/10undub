@@ -15,6 +15,7 @@ import {
   type GeminiAppImportOutcome,
 } from './components/GeminiAppPromptModal';
 import { GeminiAppWorkspace } from './components/GeminiAppWorkspace';
+import { IS_STATIC_HOSTING } from './config/runtimeMode';
 import {
   DEFAULT_MODEL_PREFERENCES,
   MODEL_CONFIG_VERSION,
@@ -134,7 +135,11 @@ function loadSettings(): AppSettings {
   const isCurrentVersion = parsed.modelConfigVersion === MODEL_CONFIG_VERSION;
 
   const migrated: AppSettings = {
-    aiMode: parsed.aiMode === 'api' ? 'api' : 'gemini_app',
+    aiMode: IS_STATIC_HOSTING
+      ? 'gemini_app'
+      : parsed.aiMode === 'api'
+        ? 'api'
+        : 'gemini_app',
     modelConfigVersion: MODEL_CONFIG_VERSION,
     customClientId: typeof parsed.customClientId === 'string' ? parsed.customClientId : '',
     folderName:
@@ -297,7 +302,11 @@ export default function App() {
   const activeProjectRef = useRef<SavedProject | null>(activeProject);
   activeProjectRef.current = activeProject;
 
-  const aiMode: AiExecutionMode = settings.aiMode === 'api' ? 'api' : 'gemini_app';
+  const aiMode: AiExecutionMode = IS_STATIC_HOSTING
+    ? 'gemini_app'
+    : settings.aiMode === 'api'
+      ? 'api'
+      : 'gemini_app';
 
   const activeChannel =
     channelProfiles.find((p) => p.id === activeProfileId) ?? channelProfiles[0] ?? null;
@@ -347,9 +356,38 @@ export default function App() {
   };
 
   const handleAiModeChange = (nextMode: AiExecutionMode) => {
+    const resolvedMode: AiExecutionMode = IS_STATIC_HOSTING ? 'gemini_app' : nextMode;
     handleSaveSettings({
       ...settings,
-      aiMode: nextMode,
+      aiMode: resolvedMode,
+    });
+  };
+
+  const handleReloadImportedStorageData = () => {
+    const nextSettings = loadSettings();
+    const nextHistory = loadHistory();
+    const nextProfiles = loadChannelProfiles();
+    const nextActiveProfileId = loadActiveProfileId(nextProfiles);
+    const nextTopics = safeReadStorage<unknown>(TOPIC_BANK_STORAGE_KEY, []);
+    const nextHooks = safeReadStorage<unknown>(WINNING_HOOKS_STORAGE_KEY, []);
+
+    setSettings(nextSettings);
+    setHistory(nextHistory);
+    setChannelProfiles(nextProfiles);
+    setActiveProfileId(nextActiveProfileId);
+    setTopicBank(Array.isArray(nextTopics) ? (nextTopics as SavedTopicItem[]) : []);
+    setWinningHooks(Array.isArray(nextHooks) ? (nextHooks as WinningHookItem[]) : []);
+
+    try {
+      const savedGranularity = localStorage.getItem(GEMINI_GRANULARITY_STORAGE_KEY);
+      setGeminiGranularity(savedGranularity === 'stepped' ? 'stepped' : 'all_in_one');
+    } catch {
+      // ignore storage errors
+    }
+
+    setActiveProject((prev) => {
+      if (!prev) return null;
+      return nextHistory.find((item) => item.id === prev.id) ?? prev;
     });
   };
 
@@ -2947,6 +2985,7 @@ export default function App() {
             settings={settings}
             onSaveSettings={handleSaveSettings}
             onClearUnavailableModels={handleClearUnavailableModels}
+            onDataImported={handleReloadImportedStorageData}
             onBack={() => setActivePage(activeProject ? 'results' : 'compose')}
           />
         )}

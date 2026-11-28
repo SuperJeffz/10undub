@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
+import { IS_STATIC_HOSTING } from '../config/runtimeMode';
 import {
   getPlatformConfig,
   PLATFORMS,
@@ -256,34 +257,40 @@ export function ComposerHome({
       {/* สวิตช์โหมด AI (ใช้ API vs ใช้ Gemini แอพ) + แถบสไตล์ช่องแบบกระชับ */}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
         <div className="flex flex-wrap items-center gap-3">
-          <div
-            role="group"
-            aria-label="เลือกโหมดการทำงานของ AI"
-            className="inline-flex p-0.5 bg-[#131722] border border-slate-800 rounded-lg"
-          >
-            <button
-              type="button"
-              onClick={() => onAiModeChange('api')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                aiMode === 'api'
-                  ? 'bg-amber-400 text-[#0B0E14] font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+          {IS_STATIC_HOSTING ? (
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-amber-400/10 border border-amber-400/35 rounded-lg text-xs font-medium text-amber-300">
+              <span>เวอร์ชันนี้ใช้โหมด Gemini แอพเท่านั้น</span>
+            </div>
+          ) : (
+            <div
+              role="group"
+              aria-label="เลือกโหมดการทำงานของ AI"
+              className="inline-flex p-0.5 bg-[#131722] border border-slate-800 rounded-lg"
             >
-              ใช้ API
-            </button>
-            <button
-              type="button"
-              onClick={() => onAiModeChange('gemini_app')}
-              className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                aiMode === 'gemini_app'
-                  ? 'bg-amber-400 text-[#0B0E14] font-semibold'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              ใช้ Gemini แอพ (คัดลอกไปวาง)
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => onAiModeChange('api')}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  aiMode === 'api'
+                    ? 'bg-amber-400 text-[#0B0E14] font-semibold'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                ใช้ API
+              </button>
+              <button
+                type="button"
+                onClick={() => onAiModeChange('gemini_app')}
+                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  aiMode === 'gemini_app'
+                    ? 'bg-amber-400 text-[#0B0E14] font-semibold'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                ใช้ Gemini แอพ (คัดลอกไปวาง)
+              </button>
+            </div>
+          )}
 
           <div className="flex items-center gap-2">
             <span>สไตล์ช่อง:</span>

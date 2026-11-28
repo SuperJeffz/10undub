@@ -1,3 +1,4 @@
+import { IS_STATIC_HOSTING } from '../config/runtimeMode';
 import type { ModelPreferences, UnavailableModelInfo } from '../types';
 
 export interface AiStatusEvent {
@@ -41,6 +42,12 @@ export async function callAiEndpoint<TData = unknown>(
   payload: Record<string, unknown>,
   options: CallAiOptions = {}
 ): Promise<{ data: TData; meta?: AiResultMeta; section?: string }> {
+  if (IS_STATIC_HOSTING) {
+    throw new Error(
+      'เวอร์ชันเว็บ Static นี้ใช้โหมด "Gemini แอพ (คัดลอกไปวาง)" เท่านั้น ไม่มีการเรียกเซิร์ฟเวอร์หรือ API'
+    );
+  }
+
   const body = JSON.stringify({
     ...payload,
     modelPreferences: options.modelPreferences,
