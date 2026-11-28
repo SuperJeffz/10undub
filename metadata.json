@@ -1,0 +1,6 @@
+{
+  "name": "Hook Master – ผู้ช่วยคิดสคริป สตอรี่บอร์ด และ Hook",
+  "description": "เว็บแอพช่วยคิด Hook หยุดนิ้ว โครงเรื่อง สคริปต์พร้อม Timestamp และตารางสตอรี่บอร์ดตามหลักครีเอเตอร์ระดับโลก พร้อมบันทึกเป็น Google Doc ลง Google Drive อัตโนมัติ",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
